@@ -39,7 +39,7 @@
   border-radius: 14px;
   transform-style: preserve-3d;
   transform-origin: center;
-  transition: transform .18s ease-out;
+  transition: transform .3s ease-out;
   will-change: transform;
 }
 
@@ -74,6 +74,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .flashcard-inner {
-    transition-duration: .12s;
+    transition-duration: .2s;
   }
 }
