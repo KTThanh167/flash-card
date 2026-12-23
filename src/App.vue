@@ -14,6 +14,7 @@ import { message } from "ant-design-vue";
 
 const STORAGE_KEY = "chu-hoa-flashcards-v1";
 const STARTER_SEED_KEY = "chu-hoa-starter-set-seeded-v1";
+const STARTER_SEED_VERSION = "2";
 const STARTER_SET = {
   id: "starter-buoi-1",
   name: "Buổi 1",
@@ -122,24 +123,40 @@ function loadSets() {
   }
 
   try {
-    if (localStorage.getItem(STARTER_SEED_KEY) === "true") return parsed;
+    const seedVersion = localStorage.getItem(STARTER_SEED_KEY);
+    if (seedVersion === STARTER_SEED_VERSION) return parsed;
 
-    const initialized = parsed.some((set) => set.id === STARTER_SET.id)
-      ? parsed
-      : [
-          ...parsed,
-          {
-            ...STARTER_SET,
-            cards: STARTER_SET.cards.map((card) => ({ ...card })),
-          },
-        ];
+    let initialized = parsed;
+    const starterSetIndex = initialized.findIndex(
+      (set) => set.id === STARTER_SET.id,
+    );
+
+    if (seedVersion === null && starterSetIndex === -1) {
+      initialized = [
+        ...initialized,
+        {
+          ...STARTER_SET,
+          cards: STARTER_SET.cards.map((card) => ({ ...card })),
+        },
+      ];
+    } else if (starterSetIndex !== -1) {
+      const currentStarterSet = initialized[starterSetIndex];
+      const meaningsById = new Map(
+        STARTER_SET.cards.map((card) => [card.id, card.meaning]),
+      );
+      currentStarterSet.cards = currentStarterSet.cards.map((card) => {
+        const meaning = meaningsById.get(card?.id);
+        return meaning ? { ...card, meaning } : card;
+      });
+    }
+
     localStorage.setItem(STORAGE_KEY, JSON.stringify(initialized));
-    localStorage.setItem(STARTER_SEED_KEY, "true");
+    localStorage.setItem(STARTER_SEED_KEY, STARTER_SEED_VERSION);
     return initialized;
   } catch (error) {
-    console.error("Không thể tạo bộ thẻ mẫu trong bộ nhớ trình duyệt.", error);
+    console.error("Không thể khởi tạo bộ thẻ mẫu trong bộ nhớ trình duyệt.", error);
     message.error(
-      "Không thể tạo bộ Buổi 1. Hãy kiểm tra dung lượng hoặc quyền lưu trữ của trình duyệt.",
+      "Không thể cập nhật bộ Buổi 1. Hãy kiểm tra dung lượng hoặc quyền lưu trữ của trình duyệt.",
     );
     return parsed;
   }
