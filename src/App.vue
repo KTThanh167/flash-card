@@ -188,7 +188,7 @@ const activeSetId = ref(loadRememberedSetId(sets.value));
 const screen = ref(activeSetId.value ? "detail" : "home");
 const studyCards = ref([]);
 const studyIndex = ref(0);
-const cardIsFlipped = ref(false);
+const showingMeaning = ref(false);
 const setModalOpen = ref(false);
 const cardModalOpen = ref(false);
 const editingSetId = ref(null);
@@ -349,12 +349,12 @@ function startStudy() {
   if (!activeSet.value?.cards.length) return;
   studyCards.value = shuffle(activeSet.value.cards);
   studyIndex.value = 0;
-  cardIsFlipped.value = false;
+  showingMeaning.value = false;
   screen.value = "study";
 }
 
-function flipCard() {
-  cardIsFlipped.value = !cardIsFlipped.value;
+function toggleCardFace() {
+  showingMeaning.value = !showingMeaning.value;
 }
 
 function nextCard() {
@@ -363,13 +363,13 @@ function nextCard() {
     return;
   }
   studyIndex.value += 1;
-  cardIsFlipped.value = false;
+  showingMeaning.value = false;
 }
 
 function previousCard() {
   if (studyIndex.value === 0) return;
   studyIndex.value -= 1;
-  cardIsFlipped.value = false;
+  showingMeaning.value = false;
 }
 
 function goHome() {
@@ -385,7 +385,7 @@ function goHome() {
 
 function backToSet() {
   screen.value = "detail";
-  cardIsFlipped.value = false;
+  showingMeaning.value = false;
 }
 </script>
 
@@ -767,17 +767,16 @@ function backToSet() {
 
           <button
             class="flashcard group relative flex min-h-[335px] w-full flex-col items-center justify-center rounded-[20px] border border-[#e7e2d9] bg-[#fffefa] p-[34px] text-center shadow-[0_14px_40px_rgba(56,49,39,.06)] max-sm:min-h-[300px] max-sm:p-6"
-            :class="{ 'is-flipped': cardIsFlipped }"
             type="button"
             :aria-label="
-              cardIsFlipped
+              showingMeaning
                 ? 'Thẻ đang hiển thị nghĩa tiếng Việt'
                 : 'Thẻ đang hiển thị chữ Trung Quốc'
             "
-            @click="flipCard"
+            @click="toggleCardFace"
           >
             <span class="flashcard-inner max-sm:!min-h-[250px]">
-              <span class="flashcard-face">
+              <span v-if="!showingMeaning" class="flashcard-face flashcard-front">
                 <span
                   class="absolute top-1.5 text-[10px] font-bold tracking-[1.4px] text-[#aaa69e]"
                   >CHỮ TRUNG QUỐC</span
@@ -794,10 +793,10 @@ function backToSet() {
                 </span>
                 <span
                   class="absolute bottom-[5px] inline-flex items-center gap-[7px] text-[11px] text-[#aaa69e]"
-                  ><SwapOutlined /> Chạm để lật thẻ</span
+                  ><SwapOutlined /> Chạm để xem nghĩa</span
                 >
               </span>
-              <span class="flashcard-face flashcard-back">
+              <span v-else class="flashcard-face flashcard-back">
                 <span
                   class="absolute top-1.5 text-[10px] font-bold tracking-[1.4px] text-[#aaa69e]"
                   >NGHĨA TIẾNG VIỆT</span
