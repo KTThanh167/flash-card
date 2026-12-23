@@ -13,19 +13,62 @@ import {
 import { message } from "ant-design-vue";
 
 const STORAGE_KEY = "chu-hoa-flashcards-v1";
+const STARTER_SEED_KEY = "chu-hoa-starter-set-seeded-v1";
+const STARTER_SET = {
+  id: "starter-buoi-1",
+  name: "Buổi 1",
+  cards: [
+    { id: "starter-buoi-1-card-01", chinese: "你好", pinyin: "nǐ hǎo", meaning: "Xin chào" },
+    { id: "starter-buoi-1-card-02", chinese: "大家", pinyin: "dà jiā", meaning: "Mọi người" },
+    { id: "starter-buoi-1-card-03", chinese: "好", pinyin: "hǎo", meaning: "Tốt, khỏe" },
+    { id: "starter-buoi-1-card-04", chinese: "学生", pinyin: "xué shēng", meaning: "Học sinh, sinh viên" },
+    { id: "starter-buoi-1-card-05", chinese: "们", pinyin: "men", meaning: "Hậu tố chỉ số nhiều, thường dùng với người" },
+    { id: "starter-buoi-1-card-06", chinese: "老师", pinyin: "lǎo shī", meaning: "Giáo viên" },
+    { id: "starter-buoi-1-card-07", chinese: "您", pinyin: "nín", meaning: "Bạn/ngài (cách gọi lịch sự)" },
+    { id: "starter-buoi-1-card-08", chinese: "不客气", pinyin: "bú kè qi", meaning: "Không có gì, đừng khách sáo" },
+    { id: "starter-buoi-1-card-09", chinese: "同学", pinyin: "tóng xué", meaning: "Bạn học, bạn cùng lớp" },
+    { id: "starter-buoi-1-card-10", chinese: "谢谢", pinyin: "xiè xie", meaning: "Cảm ơn" },
+    { id: "starter-buoi-1-card-11", chinese: "你们", pinyin: "nǐ men", meaning: "Các bạn" },
+    { id: "starter-buoi-1-card-12", chinese: "再见", pinyin: "zài jiàn", meaning: "Tạm biệt" },
+  ],
+};
 
 function loadSets() {
+  let stored;
   try {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (!stored) return [];
-    const parsed = JSON.parse(stored);
-    if (!Array.isArray(parsed)) throw new Error("Dữ liệu bộ thẻ không hợp lệ.");
-    return parsed.filter(
-      (set) => set && typeof set.id === "string" && typeof set.name === "string" && Array.isArray(set.cards),
-    );
+    stored = localStorage.getItem(STORAGE_KEY);
   } catch (error) {
     console.error("Không thể đọc dữ liệu flashcard đã lưu.", error);
     return [];
+  }
+
+  let parsed = [];
+  if (stored) {
+    try {
+      parsed = JSON.parse(stored);
+      if (!Array.isArray(parsed)) throw new Error("Dữ liệu bộ thẻ không hợp lệ.");
+      parsed = parsed.filter(
+        (set) => set && typeof set.id === "string" && typeof set.name === "string" && Array.isArray(set.cards),
+      );
+    } catch (error) {
+      console.error("Không thể đọc dữ liệu flashcard đã lưu.", error);
+      return [];
+    }
+  }
+
+  try {
+    if (localStorage.getItem(STARTER_SEED_KEY) === "true") return parsed;
+
+    const initialized = parsed.some((set) => set.id === STARTER_SET.id)
+      ? parsed
+      : [...parsed, { ...STARTER_SET, cards: STARTER_SET.cards.map((card) => ({ ...card })) }];
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(initialized));
+    localStorage.setItem(STARTER_SEED_KEY, "true");
+    return initialized;
+  } catch (error) {
+    console.error("Không thể tạo bộ thẻ mẫu trong bộ nhớ trình duyệt.", error);
+    message.error("Không thể tạo bộ Buổi 1. Hãy kiểm tra dung lượng hoặc quyền lưu trữ của trình duyệt.");
+    return parsed;
   }
 }
 
