@@ -39,12 +39,12 @@
   border-radius: 14px;
   transform-style: preserve-3d;
   transform-origin: center;
-  transition: transform .6s ease;
+  transition: transform .18s ease-out;
   will-change: transform;
 }
 
 .flashcard.is-flipped .flashcard-inner {
-  transform: rotateY(180deg);
+  transform: rotateX(180deg);
 }
 
 .flashcard-face {
@@ -66,7 +66,7 @@
 }
 
 .flashcard-back {
-  transform: rotateY(180deg) translateZ(1px);
+  transform: rotateX(180deg) translateZ(1px);
   background:
     radial-gradient(ellipse at 50% 40%, rgba(226, 216, 255, .8), transparent 68%),
     #fffefa;
@@ -74,6 +74,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .flashcard-inner {
-    transition-duration: .4s;
+    transition-duration: .12s;
   }
 }
