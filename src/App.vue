@@ -15,11 +15,11 @@ import { message } from "ant-design-vue";
 
 const STORAGE_KEY = "chu-hoa-flashcards-v1";
 const STARTER_SEED_KEY = "chu-hoa-starter-set-seeded-v1";
-const STARTER_SEED_VERSION = "2";
+const STARTER_SEED_VERSION = "4";
 const ACTIVE_SET_SESSION_KEY = "chu-hoa-active-set-v1";
 const STARTER_SET = {
   id: "starter-buoi-1",
-  name: "Buổi 1",
+  name: "Bài 1: AI 小语, 你好!",
   cards: [
     {
       id: "starter-buoi-1-card-01",
@@ -143,6 +143,7 @@ function loadSets() {
       ];
     } else if (starterSetIndex !== -1) {
       const currentStarterSet = initialized[starterSetIndex];
+      currentStarterSet.name = STARTER_SET.name;
       const meaningsById = new Map(
         STARTER_SET.cards.map((card) => [card.id, card.meaning]),
       );
@@ -158,7 +159,7 @@ function loadSets() {
   } catch (error) {
     console.error("Không thể khởi tạo bộ thẻ mẫu trong bộ nhớ trình duyệt.", error);
     message.error(
-      "Không thể cập nhật bộ Buổi 1. Hãy kiểm tra dung lượng hoặc quyền lưu trữ của trình duyệt.",
+      "Không thể cập nhật bộ mặc định. Hãy kiểm tra dung lượng hoặc quyền lưu trữ của trình duyệt.",
     );
     return parsed;
   }
@@ -241,7 +242,7 @@ function openCreateSet() {
 
 function openRenameSet(set) {
   if (set.id === STARTER_SET.id) {
-    message.info("Bộ Buổi 1 là bộ mẫu và không thể chỉnh sửa.");
+    message.info("Bộ mặc định là bộ mẫu và không thể chỉnh sửa.");
     return;
   }
   editingSetId.value = set.id;
@@ -282,7 +283,7 @@ function openSet(set) {
 
 function openNewCard() {
   if (activeSetId.value === STARTER_SET.id) {
-    message.info("Bộ Buổi 1 là bộ mẫu và không thể chỉnh sửa.");
+    message.info("Bộ mặc định là bộ mẫu và không thể chỉnh sửa.");
     return;
   }
   cardForm.chinese = "";
@@ -315,7 +316,7 @@ function submitCard() {
 
 function deleteSet(setId) {
   if (setId === STARTER_SET.id) {
-    message.info("Bộ Buổi 1 là bộ mẫu và không thể xóa.");
+    message.info("Bộ mặc định là bộ mẫu và không thể xóa.");
     return;
   }
   sets.value = sets.value.filter((set) => set.id !== setId);
@@ -896,7 +897,7 @@ function backToSet() {
           id="set-name"
           v-model:value="setForm.name"
           :maxlength="48"
-          placeholder="Ví dụ: Buổi 1 — Chào hỏi"
+          placeholder="Ví dụ: Bài 2 — Gia đình"
           autofocus
           required
           class="!h-[45px] !rounded-[9px] !border-[#e4e0d8] !text-[13px] placeholder:!text-[#b0ada6]"
