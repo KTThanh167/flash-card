@@ -15,6 +15,7 @@ import { message } from "ant-design-vue";
 const STORAGE_KEY = "chu-hoa-flashcards-v1";
 const STARTER_SEED_KEY = "chu-hoa-starter-set-seeded-v1";
 const STARTER_SEED_VERSION = "2";
+const ACTIVE_SET_SESSION_KEY = "chu-hoa-active-set-v1";
 const STARTER_SET = {
   id: "starter-buoi-1",
   name: "Buổi 1",
@@ -162,9 +163,23 @@ function loadSets() {
   }
 }
 
+function loadRememberedSetId(availableSets) {
+  try {
+    const rememberedSetId = sessionStorage.getItem(ACTIVE_SET_SESSION_KEY);
+    if (availableSets.some((set) => set.id === rememberedSetId)) {
+      return rememberedSetId;
+    }
+    if (rememberedSetId) sessionStorage.removeItem(ACTIVE_SET_SESSION_KEY);
+  } catch (error) {
+    console.error("Không thể khôi phục bộ thẻ đang mở.", error);
+    message.warning("Không thể khôi phục bộ đang mở trong tab này.");
+  }
+  return null;
+}
+
 const sets = ref(loadSets());
-const screen = ref("home");
-const activeSetId = ref(null);
+const activeSetId = ref(loadRememberedSetId(sets.value));
+const screen = ref(activeSetId.value ? "detail" : "home");
 const studyCards = ref([]);
 const studyIndex = ref(0);
 const cardIsFlipped = ref(false);
@@ -216,6 +231,10 @@ function openCreateSet() {
 }
 
 function openRenameSet(set) {
+  if (set.id === STARTER_SET.id) {
+    message.info("Bộ Buổi 1 là bộ mẫu và không thể chỉnh sửa.");
+    return;
+  }
   editingSetId.value = set.id;
   setForm.name = set.name;
   setModalOpen.value = true;
@@ -226,6 +245,7 @@ function submitSet() {
   if (!name) return;
 
   if (editingSetId.value) {
+    if (editingSetId.value === STARTER_SET.id) return;
     const set = sets.value.find((item) => item.id === editingSetId.value);
     if (set) set.name = name;
   } else {
@@ -241,11 +261,21 @@ function submitSet() {
 }
 
 function openSet(set) {
+  try {
+    sessionStorage.setItem(ACTIVE_SET_SESSION_KEY, set.id);
+  } catch (error) {
+    console.error("Không thể ghi nhớ bộ thẻ đang mở.", error);
+    message.warning("Không thể ghi nhớ bộ đang mở khi tải lại trang.");
+  }
   activeSetId.value = set.id;
   screen.value = "detail";
 }
 
 function openNewCard() {
+  if (activeSetId.value === STARTER_SET.id) {
+    message.info("Bộ Buổi 1 là bộ mẫu và không thể chỉnh sửa.");
+    return;
+  }
   cardForm.chinese = "";
   cardForm.pinyin = "";
   cardForm.meaning = "";
@@ -253,7 +283,12 @@ function openNewCard() {
 }
 
 function submitCard() {
-  if (!activeSet.value) return;
+  if (
+    !activeSet.value ||
+    activeSet.value.id === STARTER_SET.id
+  ) {
+    return;
+  }
   const card = {
     id: makeId(),
     chinese: cardForm.chinese.trim(),
@@ -270,12 +305,21 @@ function submitCard() {
 }
 
 function deleteSet(setId) {
+  if (setId === STARTER_SET.id) {
+    message.info("Bộ Buổi 1 là bộ mẫu và không thể xóa.");
+    return;
+  }
   sets.value = sets.value.filter((set) => set.id !== setId);
   if (saveSets()) message.success("Đã xóa bộ thẻ.");
 }
 
 function deleteCard(cardId) {
-  if (!activeSet.value) return;
+  if (
+    !activeSet.value ||
+    activeSet.value.id === STARTER_SET.id
+  ) {
+    return;
+  }
   activeSet.value.cards = activeSet.value.cards.filter(
     (card) => card.id !== cardId,
   );
@@ -319,6 +363,12 @@ function previousCard() {
 }
 
 function goHome() {
+  try {
+    sessionStorage.removeItem(ACTIVE_SET_SESSION_KEY);
+  } catch (error) {
+    console.error("Không thể xóa bộ thẻ đã ghi nhớ.", error);
+    message.warning("Không thể xóa bộ đã ghi nhớ khỏi tab này.");
+  }
   screen.value = "home";
   activeSetId.value = null;
 }
@@ -412,7 +462,10 @@ function backToSet() {
                 :key="set.id"
                 class="group relative min-h-[196px] rounded-[15px] border border-[#e8e5de] bg-[#fffefa] p-[21px] transition duration-200 hover:-translate-y-[3px] hover:border-[#d7cdf8] hover:shadow-[0_12px_30px_rgba(53,42,87,.07)] max-sm:min-h-[155px] max-sm:p-[17px]"
               >
-                <div class="absolute right-[15px] top-[17px] flex gap-0.5">
+                <div
+                  v-if="set.id !== STARTER_SET.id"
+                  class="absolute right-[15px] top-[17px] flex gap-0.5"
+                >
                   <a-tooltip title="Đổi tên">
                     <a-button
                       :class="iconButtonClass"
@@ -525,7 +578,10 @@ function backToSet() {
                 {{ activeSet.cards.length }} từ vựng trong bộ
               </p>
             </div>
-            <div class="flex gap-[9px] max-sm:w-full">
+            <div
+              v-if="activeSet.id !== STARTER_SET.id"
+              class="flex gap-[9px] max-sm:w-full"
+            >
               <a-button
                 :class="outlineButtonClass"
                 class="max-sm:flex-1"
@@ -594,6 +650,7 @@ function backToSet() {
                   >
                 </span>
                 <a-popconfirm
+                  v-if="activeSet.id !== STARTER_SET.id"
                   title="Xóa thẻ này?"
                   ok-text="Xóa"
                   cancel-text="Hủy"
