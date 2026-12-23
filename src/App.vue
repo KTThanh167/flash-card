@@ -766,7 +766,7 @@ function backToSet() {
           </p>
 
           <button
-            class="flashcard group relative flex min-h-[335px] w-full flex-col items-center justify-center rounded-[20px] border border-[#e7e2d9] bg-[#fffefa] p-[34px] text-center shadow-[0_14px_40px_rgba(56,49,39,.06)] transition duration-200 [perspective:1200px] hover:-translate-y-[3px] hover:shadow-[0_20px_48px_rgba(80,60,135,.12)] max-sm:min-h-[300px] max-sm:p-6"
+            class="flashcard group relative flex min-h-[335px] w-full flex-col items-center justify-center rounded-[20px] border border-[#e7e2d9] bg-[#fffefa] p-[34px] text-center shadow-[0_14px_40px_rgba(56,49,39,.06)] max-sm:min-h-[300px] max-sm:p-6"
             :class="{ 'is-flipped': cardIsFlipped }"
             type="button"
             :aria-label="
