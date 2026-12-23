@@ -8,6 +8,7 @@ import {
   DeleteOutlined,
   EditOutlined,
   PlusOutlined,
+  PushpinFilled,
   SwapOutlined,
 } from "@ant-design/icons-vue";
 import { message } from "ant-design-vue";
@@ -177,6 +178,10 @@ function loadRememberedSetId(availableSets) {
   return null;
 }
 
+function isDefaultSet(set) {
+  return set.id === STARTER_SET.id;
+}
+
 const sets = ref(loadSets());
 const activeSetId = ref(loadRememberedSetId(sets.value));
 const screen = ref(activeSetId.value ? "detail" : "home");
@@ -198,6 +203,10 @@ const iconButtonClass =
 const activeSet = computed(
   () => sets.value.find((set) => set.id === activeSetId.value) ?? null,
 );
+const orderedSets = computed(() => [
+  ...sets.value.filter(isDefaultSet),
+  ...sets.value.filter((set) => !isDefaultSet(set)),
+]);
 const currentStudyCard = computed(
   () => studyCards.value[studyIndex.value] ?? null,
 );
@@ -249,7 +258,7 @@ function submitSet() {
     const set = sets.value.find((item) => item.id === editingSetId.value);
     if (set) set.name = name;
   } else {
-    sets.value.unshift({ id: makeId(), name, cards: [] });
+    sets.value.push({ id: makeId(), name, cards: [] });
   }
 
   if (saveSets()) {
@@ -458,12 +467,17 @@ function backToSet() {
               class="grid grid-cols-3 gap-4 max-md:grid-cols-2 max-sm:grid-cols-1"
             >
               <article
-                v-for="(set, index) in sets"
+                v-for="(set, index) in orderedSets"
                 :key="set.id"
-                class="group relative min-h-[196px] rounded-[15px] border border-[#e8e5de] bg-[#fffefa] p-[21px] transition duration-200 hover:-translate-y-[3px] hover:border-[#d7cdf8] hover:shadow-[0_12px_30px_rgba(53,42,87,.07)] max-sm:min-h-[155px] max-sm:p-[17px]"
+                class="group relative min-h-[196px] rounded-[15px] border p-[21px] transition duration-200 hover:-translate-y-[3px] hover:shadow-[0_12px_30px_rgba(53,42,87,.07)] max-sm:min-h-[155px] max-sm:p-[17px]"
+                :class="
+                  isDefaultSet(set)
+                    ? 'border-[#d8cef9] bg-gradient-to-br from-[#faf8ff] to-[#f0ebff] hover:border-[#bba8f1]'
+                    : 'border-[#e8e5de] bg-[#fffefa] hover:border-[#d7cdf8]'
+                "
               >
                 <div
-                  v-if="set.id !== STARTER_SET.id"
+                  v-if="!isDefaultSet(set)"
                   class="absolute right-[15px] top-[17px] flex gap-0.5"
                 >
                   <a-tooltip title="Đổi tên">
@@ -489,6 +503,14 @@ function backToSet() {
                       <DeleteOutlined />
                     </a-button>
                   </a-popconfirm>
+                </div>
+                <div
+                  v-if="isDefaultSet(set)"
+                  class="absolute right-[15px] top-[17px] inline-flex h-[30px] items-center gap-1.5 rounded-full border border-[#ded5fb] bg-white/85 px-2.5 text-[10px] font-bold tracking-[.35px] text-[#7657d7]"
+                  aria-label="Bộ mặc định"
+                >
+                  <PushpinFilled />
+                  <span>MẶC ĐỊNH</span>
                 </div>
                 <button
                   class="flex h-full min-h-[151px] w-full flex-col items-start bg-transparent p-0 text-left max-sm:min-h-[119px]"
