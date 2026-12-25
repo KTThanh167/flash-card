@@ -211,6 +211,14 @@ async function restartPractice() {
           @pointermove="draw"
           @pointerup="endDrawing"
           @pointercancel="endDrawing"
+          @touchstart.prevent
+          @touchmove.prevent
+          @touchend.prevent
+          @touchcancel.prevent
+          @selectstart.prevent
+          @contextmenu.prevent
+          @dragstart.prevent
+          @dblclick.prevent
         ></canvas>
         <div class="mt-3 flex justify-center gap-2">
           <a-button :class="outlineButtonClass" @click="clearCanvas">Viết lại</a-button>

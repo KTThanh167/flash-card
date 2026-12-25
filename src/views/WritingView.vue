@@ -224,7 +224,22 @@ function nextCard() {
 
       <template v-else-if="started && !result">
         <div class="mt-6">
-          <canvas ref="canvas" class="h-[300px] w-full cursor-crosshair rounded-[14px] border border-[#e4dfd5] bg-[#fffefa] touch-none" @pointerdown.prevent="beginDrawing" @pointermove="draw" @pointerup="endDrawing" @pointercancel="endDrawing"></canvas>
+          <canvas
+            ref="canvas"
+            class="h-[300px] w-full cursor-crosshair rounded-[14px] border border-[#e4dfd5] bg-[#fffefa] touch-none"
+            @pointerdown.prevent="beginDrawing"
+            @pointermove="draw"
+            @pointerup="endDrawing"
+            @pointercancel="endDrawing"
+            @touchstart.prevent
+            @touchmove.prevent
+            @touchend.prevent
+            @touchcancel.prevent
+            @selectstart.prevent
+            @contextmenu.prevent
+            @dragstart.prevent
+            @dblclick.prevent
+          ></canvas>
           <div class="mt-3 flex justify-center gap-[9px]">
             <a-button :class="outlineButtonClass" @click="clearCanvas">Viết lại</a-button>
             <a-button :class="outlineButtonClass" :type="erasing ? 'primary' : 'default'" @click="erasing = !erasing">{{ erasing ? "Đang tẩy" : "Tẩy" }}</a-button>
