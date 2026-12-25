@@ -21,6 +21,7 @@ const canvas = ref(null);
 let context = null;
 let drawing = false;
 let lastPoint = null;
+let activePointerId = null;
 
 const currentCard = computed(() => cards.value[index.value] ?? null);
 const progress = computed(() =>
@@ -97,30 +98,37 @@ function getPoint(event) {
 }
 
 function beginDrawing(event) {
-  if (!context) return;
+  if (!context || activePointerId !== null) return;
+  activePointerId = event.pointerId;
   drawing = true;
   event.currentTarget.setPointerCapture?.(event.pointerId);
   lastPoint = getPoint(event);
 }
 
 function draw(event) {
-  if (!drawing || !context) return;
-  const point = getPoint(event);
+  if (!drawing || event.pointerId !== activePointerId || !context) return;
+  const samples = event.getCoalescedEvents?.();
+  const points = samples?.length ? samples : [event];
   context.beginPath();
   context.moveTo(lastPoint.x, lastPoint.y);
-  context.lineTo(point.x, point.y);
+  for (const sample of points) {
+    lastPoint = getPoint(sample);
+    context.lineTo(lastPoint.x, lastPoint.y);
+  }
   context.strokeStyle = erasing.value ? "#fffefa" : "#242323";
   context.lineWidth = erasing.value ? 38 : 12;
   context.lineCap = "round";
   context.lineJoin = "round";
   context.stroke();
-  lastPoint = point;
 }
 
 function endDrawing(event) {
-  if (!drawing) return;
+  if (!drawing || event.pointerId !== activePointerId) return;
   drawing = false;
-  event.currentTarget.releasePointerCapture?.(event.pointerId);
+  activePointerId = null;
+  if (event.currentTarget.hasPointerCapture?.(event.pointerId)) {
+    event.currentTarget.releasePointerCapture?.(event.pointerId);
+  }
   lastPoint = null;
 }
 
