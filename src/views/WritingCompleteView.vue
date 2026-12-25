@@ -14,9 +14,9 @@ const primaryButtonClass =
   <section class="mx-auto mt-[40px] max-w-[900px]">
     <div class="mb-7 text-center">
       <div class="mx-auto mb-[20px] grid size-[72px] place-items-center rounded-[22px] border border-[#e5dcff] bg-[#eee9ff] text-[32px] text-[#7657d7]"><CheckOutlined /></div>
-      <span class="mb-[10px] block text-[10px] font-bold tracking-[1.65px] text-[#7657d7]">Luyện viết hoàn tất</span>
-      <h1 class="mb-2 text-[clamp(28px,5vw,38px)]">Bạn đã luyện xong {{ writingCards.length }} chữ!</h1>
-      <p class="mb-0 text-sm text-[#77756e]">Tổng kết bài luyện viết của bạn.</p>
+      <span class="mb-[10px] block text-[10px] font-bold tracking-[1.65px] text-[#7657d7]">Kiểm tra viết hoàn tất</span>
+      <h1 class="mb-2 text-[clamp(28px,5vw,38px)]">Bạn đã kiểm tra xong {{ writingCards.length }} chữ!</h1>
+      <p class="mb-0 text-sm text-[#77756e]">Tổng kết bài kiểm tra viết của bạn.</p>
     </div>
 
     <div class="overflow-hidden rounded-[16px] border border-[#e7e2d9] bg-[#fffefa]">

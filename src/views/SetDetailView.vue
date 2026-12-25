@@ -90,15 +90,15 @@ function deleteCard(cardId) {
 
     <section class="mb-[29px] flex items-center justify-between gap-5 rounded-[14px] border border-[#e6defe] bg-gradient-to-r from-[#f1edff] to-[#faf8ff] px-[22px] py-[19px] max-sm:flex-col max-sm:items-start max-sm:p-4">
       <div>
-        <strong class="mb-1 block text-[13px]">Chọn cách luyện tập</strong>
-        <span class="text-xs text-[#77718d]">Thứ tự thẻ sẽ được xáo trộn mỗi lần bạn bắt đầu.</span>
+        <strong class="mb-1 block text-[13px]">Chọn cách học phù hợp</strong>
+        <span class="text-xs text-[#77718d]">Luyện viết theo thứ tự hoặc kiểm tra khả năng nhớ chữ Hán.</span>
       </div>
-      <div class="flex gap-[9px] max-sm:w-full">
-        <RouterLink :to="`/sets/${activeSet.id}/writing`" class="max-sm:flex-1">
+      <div class="flex flex-wrap gap-[9px] max-sm:w-full">
+        <RouterLink :to="`/sets/${activeSet.id}/practice-writing`" class="max-sm:flex-1">
           <a-button :class="outlineButtonClass" :disabled="!activeSet.cards.length" class="max-sm:w-full">Luyện chữ Hán</a-button>
         </RouterLink>
-        <RouterLink :to="`/sets/${activeSet.id}/study`" class="max-sm:flex-1">
-          <a-button type="primary" :class="primaryButtonClass" :disabled="!activeSet.cards.length" class="max-sm:w-full">Flash card</a-button>
+        <RouterLink :to="`/sets/${activeSet.id}/check-writing`" class="max-sm:flex-1">
+          <a-button type="primary" :class="primaryButtonClass" :disabled="!activeSet.cards.length" class="max-sm:w-full">Kiểm tra viết</a-button>
         </RouterLink>
       </div>
     </section>

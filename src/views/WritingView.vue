@@ -125,7 +125,7 @@ async function rewriteCard() {
 
 function nextCard() {
   if (index.value >= writingCards.value.length - 1) {
-    router.push(`/sets/${activeSet.value.id}/writing/complete`);
+    router.push(`/sets/${activeSet.value.id}/check-writing/complete`);
     return;
   }
   index.value += 1;
@@ -138,16 +138,16 @@ function nextCard() {
   <section v-if="activeSet && currentCard" class="mx-auto max-w-[650px]">
     <nav class="mb-[30px] flex items-center gap-[9px] text-xs text-[#aaa69e]">
       <RouterLink :to="`/sets/${activeSet.id}`" class="text-[#77756e] no-underline">{{ activeSet.name }}</RouterLink>
-      <span>/</span><span class="text-[#242323]">Luyện chữ Hán</span>
+      <span>/</span><span class="text-[#242323]">Kiểm tra viết</span>
     </nav>
     <div class="mb-[22px] flex items-center justify-between">
-      <h1 class="m-0 text-xl font-bold">Luyện chữ Hán</h1>
+      <h1 class="m-0 text-xl font-bold">Kiểm tra viết</h1>
       <span class="text-xs text-[#898781]">Từ {{ index + 1 }} / {{ writingCards.length }}</span>
     </div>
     <a-progress :percent="Math.round(((index + 1) / writingCards.length) * 100)" :show-info="false" class="mb-[22px] [&_.ant-progress-inner]:!bg-[#e9e6df] [&_.ant-progress-bg]:!bg-[#7657d7]" />
 
     <div class="rounded-[20px] border border-[#e7e2d9] bg-[#fffefa] p-[28px] text-center shadow-[0_14px_40px_rgba(56,49,39,.06)] max-sm:p-5">
-      <span class="mb-[10px] block text-[10px] font-bold tracking-[1.4px] text-[#aaa69e]">NGHĨA TIẾNG VIỆT</span>
+      <span class="mb-[10px] block text-[10px] font-bold tracking-[1.4px] text-[#aaa69e]">GỢI Ý TIẾNG VIỆT</span>
       <div class="text-[clamp(30px,7vw,44px)] font-semibold">{{ currentCard.meaning }}</div>
       <p class="mb-0 mt-2 text-[13px] text-[#7657d7]">{{ currentCard.pinyin }}</p>
 
