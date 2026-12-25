@@ -193,8 +193,10 @@ const writingCards = ref([]);
 const writingIndex = ref(0);
 const writingStarted = ref(false);
 const writingResult = ref(null);
+const writingSummary = ref([]);
 const writingCanvas = ref(null);
 const isDrawing = ref(false);
+const isErasing = ref(false);
 let drawingContext = null;
 let lastCanvasPoint = null;
 const setModalOpen = ref(false);
@@ -370,12 +372,14 @@ function startWriting() {
   writingIndex.value = 0;
   writingStarted.value = false;
   writingResult.value = null;
+  writingSummary.value = [];
   screen.value = "writing";
 }
 
 async function openWritingCanvas() {
   writingStarted.value = true;
   writingResult.value = null;
+  isErasing.value = false;
   await nextTick();
 
   const canvas = writingCanvas.value;
@@ -390,6 +394,7 @@ function clearWritingCanvas() {
   if (!drawingContext) return;
   const canvas = writingCanvas.value;
   if (!canvas) return;
+  isErasing.value = false;
 
   drawingContext.fillStyle = "#fffefa";
   drawingContext.fillRect(0, 0, canvas.width, canvas.height);
@@ -430,12 +435,26 @@ function drawOnCanvas(event) {
   drawingContext.beginPath();
   drawingContext.moveTo(lastCanvasPoint.x, lastCanvasPoint.y);
   drawingContext.lineTo(point.x, point.y);
-  drawingContext.strokeStyle = "#242323";
-  drawingContext.lineWidth = 12;
+
+  if (isErasing.value) {
+    drawingContext.globalCompositeOperation = "source-over";
+    drawingContext.strokeStyle = "#fffefa";
+    drawingContext.lineWidth = 38;
+  } else {
+    drawingContext.globalCompositeOperation = "source-over";
+    drawingContext.strokeStyle = "#242323";
+    drawingContext.lineWidth = 12;
+  }
+
   drawingContext.lineCap = "round";
   drawingContext.lineJoin = "round";
   drawingContext.stroke();
+  drawingContext.globalCompositeOperation = "source-over";
   lastCanvasPoint = point;
+}
+
+function toggleWritingEraser() {
+  isErasing.value = !isErasing.value;
 }
 
 function endDrawing(event) {
@@ -465,10 +484,40 @@ function createCorrectWritingImage(text) {
 function finishWritingCard() {
   const card = writingCards.value[writingIndex.value];
   if (!card || !writingCanvas.value) return;
-  writingResult.value = {
+  const result = {
     userImage: writingCanvas.value.toDataURL("image/png"),
     correctImage: createCorrectWritingImage(card.chinese),
   };
+  writingResult.value = result;
+
+  const summaryIndex = writingSummary.value.findIndex(
+    (item) => item.id === card.id,
+  );
+  const summaryItem = {
+    id: card.id,
+    chinese: card.chinese,
+    pinyin: card.pinyin,
+    meaning: card.meaning,
+    ...result,
+  };
+  if (summaryIndex >= 0) {
+    writingSummary.value.splice(summaryIndex, 1, summaryItem);
+  } else {
+    writingSummary.value.push(summaryItem);
+  }
+}
+
+async function rewriteWritingCard() {
+  writingResult.value = null;
+  writingStarted.value = true;
+  isErasing.value = false;
+  await nextTick();
+  const canvas = writingCanvas.value;
+  if (!canvas) return;
+  canvas.width = 800;
+  canvas.height = 400;
+  drawingContext = canvas.getContext("2d");
+  clearWritingCanvas();
 }
 
 function nextWritingCard() {
@@ -944,6 +993,13 @@ function backToSet() {
                     Viết lại
                   </a-button>
                   <a-button
+                    :class="outlineButtonClass"
+                    :type="isErasing ? 'primary' : 'default'"
+                    @click="toggleWritingEraser"
+                  >
+                    {{ isErasing ? "Đang tẩy" : "Tẩy" }}
+                  </a-button>
+                  <a-button
                     type="primary"
                     :class="primaryButtonClass"
                     @click="finishWritingCard"
@@ -977,18 +1033,25 @@ function backToSet() {
                   />
                 </div>
               </div>
-              <a-button
-                type="primary"
-                :class="primaryButtonClass"
-                class="mt-5"
-                @click="nextWritingCard"
-              >
-                {{
-                  writingIndex === writingCards.length - 1
-                    ? "Hoàn thành"
-                    : "Từ tiếp theo"
-                }}
-              </a-button>
+              <div class="mt-5 flex justify-center gap-[9px]">
+                <a-button
+                  :class="outlineButtonClass"
+                  @click="rewriteWritingCard"
+                >
+                  Viết lại
+                </a-button>
+                <a-button
+                  type="primary"
+                  :class="primaryButtonClass"
+                  @click="nextWritingCard"
+                >
+                  {{
+                    writingIndex === writingCards.length - 1
+                      ? "Hoàn thành"
+                      : "Từ tiếp theo"
+                  }}
+                </a-button>
+              </div>
             </template>
           </div>
         </section>
@@ -996,26 +1059,70 @@ function backToSet() {
         <section
           v-else-if="screen === 'writingComplete'"
           key="writingComplete"
-          class="mx-auto mt-[88px] max-w-[520px] text-center"
+          class="mx-auto mt-[40px] max-w-[900px]"
         >
-          <div
-            class="mx-auto mb-[25px] grid size-[88px] place-items-center rounded-[26px] border border-[#e5dcff] bg-[#eee9ff] text-[38px] text-[#7657d7]"
-          >
-            <CheckOutlined />
+          <div class="mb-7 text-center">
+            <div
+              class="mx-auto mb-[20px] grid size-[72px] place-items-center rounded-[22px] border border-[#e5dcff] bg-[#eee9ff] text-[32px] text-[#7657d7]"
+            >
+              <CheckOutlined />
+            </div>
+            <span
+              class="mb-[10px] block text-[10px] font-bold tracking-[1.65px] text-[#7657d7]"
+              >Luyện viết hoàn tất</span
+            >
+            <h1 class="mb-2 text-[clamp(28px,5vw,38px)] tracking-[-1.5px]">
+              Bạn đã luyện xong {{ writingCards.length }} chữ!
+            </h1>
+            <p class="mb-0 text-sm text-[#77756e]">
+              Tổng kết bài luyện viết của bạn.
+            </p>
           </div>
-          <span
-            class="mb-[13px] block text-[10px] font-bold tracking-[1.65px] text-[#7657d7]"
-            >Luyện viết hoàn tất</span
-          >
-          <h1 class="mb-3 text-[clamp(30px,5vw,40px)] tracking-[-1.5px]">
-            Bạn đã luyện xong<br />{{ writingCards.length }} chữ!
-          </h1>
-          <p class="mb-[25px] text-sm leading-[1.7] text-[#77756e]">
-            Tiếp tục luyện thêm để chữ viết trở nên chắc tay hơn.
-          </p>
-          <a-button type="primary" :class="primaryButtonClass" @click="backWritingToSet">
-            Quay lại bộ thẻ <ArrowRightOutlined />
-          </a-button>
+
+          <div class="overflow-hidden rounded-[16px] border border-[#e7e2d9] bg-[#fffefa]">
+            <div class="grid grid-cols-[56px_minmax(120px,1fr)_minmax(180px,1.4fr)_minmax(180px,1.4fr)] border-b border-[#e7e2d9] bg-[#f8f6f1] px-4 py-3 text-xs font-bold text-[#77756e] max-sm:grid-cols-[34px_minmax(90px,.8fr)_minmax(120px,1fr)_minmax(120px,1fr)] max-sm:px-2">
+              <span>#</span>
+              <span>Từ vựng</span>
+              <span>Chữ bạn viết</span>
+              <span>Chữ kết quả</span>
+            </div>
+            <div
+              v-for="(item, index) in writingSummary"
+              :key="item.id"
+              class="grid grid-cols-[56px_minmax(120px,1fr)_minmax(180px,1.4fr)_minmax(180px,1.4fr)] items-center gap-3 border-b border-[#eeeae3] px-4 py-3 last:border-b-0 max-sm:grid-cols-[34px_minmax(90px,.8fr)_minmax(120px,1fr)_minmax(120px,1fr)] max-sm:gap-1 max-sm:px-2"
+            >
+              <span class="text-xs text-[#aaa69e]">
+                {{ String(index + 1).padStart(2, "0") }}
+              </span>
+              <div class="min-w-0">
+                <div class="font-chinese text-[22px]" lang="zh">
+                  {{ item.chinese }}
+                </div>
+                <div class="truncate text-[11px] text-[#7657d7]">
+                  {{ item.pinyin }}
+                </div>
+                <div class="truncate text-xs text-[#77756e]">
+                  {{ item.meaning }}
+                </div>
+              </div>
+              <img
+                :src="item.userImage"
+                :alt="`Chữ bạn đã viết cho ${item.chinese}`"
+                class="h-[150px] w-full rounded-[10px] border border-[#e4dfd5] bg-[#fffefa] object-contain max-sm:h-[110px]"
+              />
+              <img
+                :src="item.correctImage"
+                :alt="`Chữ kết quả đúng của ${item.chinese}`"
+                class="h-[150px] w-full rounded-[10px] border border-[#ded4f7] bg-[#fffefa] object-contain max-sm:h-[110px]"
+              />
+            </div>
+          </div>
+
+          <div class="mt-5 text-center">
+            <a-button type="primary" :class="primaryButtonClass" @click="backWritingToSet">
+              Quay lại bộ thẻ <ArrowRightOutlined />
+            </a-button>
+          </div>
         </section>
 
         <section
