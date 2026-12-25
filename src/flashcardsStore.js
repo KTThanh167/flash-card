@@ -3,7 +3,7 @@ import { message } from "ant-design-vue";
 
 export const STORAGE_KEY = "chu-hoa-flashcards-v1";
 const STARTER_SEED_KEY = "chu-hoa-starter-set-seeded-v1";
-const STARTER_SEED_VERSION = "5";
+const STARTER_SEED_VERSION = "6";
 
 export const STARTER_SET = {
   id: "starter-buoi-1",
@@ -46,6 +46,8 @@ export const STARTER_SET_2 = {
   ],
 };
 
+export const DEFAULT_SETS = [STARTER_SET, STARTER_SET_2];
+
 function loadSets() {
   let parsed = [];
   try {
@@ -64,23 +66,17 @@ function loadSets() {
 
     const seedVersion = localStorage.getItem(STARTER_SEED_KEY);
     if (seedVersion !== STARTER_SEED_VERSION) {
-      const starterIndex = parsed.findIndex((set) => set.id === STARTER_SET.id);
-      if (seedVersion === null && starterIndex === -1) {
-        parsed = [...parsed, { ...STARTER_SET, cards: STARTER_SET.cards.map((card) => ({ ...card })) }];
-      } else if (starterIndex !== -1) {
-        parsed[starterIndex].name = STARTER_SET.name;
-        const meanings = new Map(STARTER_SET.cards.map((card) => [card.id, card.meaning]));
-        parsed[starterIndex].cards = parsed[starterIndex].cards.map((card) => ({
-          ...card,
-          meaning: meanings.get(card?.id) ?? card.meaning,
-        }));
-      }
-      const starter2Index = parsed.findIndex((set) => set.id === STARTER_SET_2.id);
-      if (starter2Index === -1) {
-        parsed = [...parsed, { ...STARTER_SET_2, cards: STARTER_SET_2.cards.map((card) => ({ ...card })) }];
-      } else {
-        parsed[starter2Index].name = STARTER_SET_2.name;
-        parsed[starter2Index].cards = STARTER_SET_2.cards.map((card) => ({ ...card }));
+      for (const defaultSet of DEFAULT_SETS) {
+        const defaultIndex = parsed.findIndex((set) => set.id === defaultSet.id);
+        if (defaultIndex === -1) {
+          parsed.push({
+            ...defaultSet,
+            cards: defaultSet.cards.map((card) => ({ ...card })),
+          });
+        } else {
+          parsed[defaultIndex].name = defaultSet.name;
+          parsed[defaultIndex].cards = defaultSet.cards.map((card) => ({ ...card }));
+        }
       }
       localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
       localStorage.setItem(STARTER_SEED_KEY, STARTER_SEED_VERSION);
@@ -96,12 +92,13 @@ export const writingSummary = ref([]);
 export const writingCards = ref([]);
 
 export function isDefaultSet(set) {
-  return set?.id === STARTER_SET.id || set?.id === STARTER_SET_2.id;
+  return DEFAULT_SETS.some((defaultSet) => defaultSet.id === set?.id);
 }
 
 export const orderedSets = computed(() => [
-  ...sets.value.filter((set) => set.id === STARTER_SET.id),
-  ...sets.value.filter((set) => set.id === STARTER_SET_2.id),
+  ...DEFAULT_SETS.map((defaultSet) =>
+    sets.value.find((set) => set.id === defaultSet.id),
+  ).filter(Boolean),
   ...sets.value.filter((set) => !isDefaultSet(set)),
 ]);
 
