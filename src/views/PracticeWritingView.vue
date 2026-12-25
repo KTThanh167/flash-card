@@ -159,7 +159,11 @@ async function restartPractice() {
 </script>
 
 <template>
-  <section v-if="activeSet && currentCard" class="mx-auto max-w-[900px]">
+  <section
+    v-if="activeSet && currentCard"
+    class="writing-surface mx-auto max-w-[900px]"
+    @selectstart.prevent
+  >
     <nav class="mb-6 flex items-center gap-[9px] text-xs text-[#aaa69e]">
       <RouterLink :to="`/sets/${activeSet.id}`" class="text-[#77756e] no-underline">
         {{ activeSet.name }}
@@ -195,8 +199,7 @@ async function restartPractice() {
 
     <div
       v-if="!complete"
-      class="writing-surface grid grid-cols-2 gap-4 max-sm:grid-cols-1"
-      @selectstart.prevent
+      class="grid grid-cols-2 gap-4 max-sm:grid-cols-1"
     >
       <section class="rounded-[18px] border border-[#e7e2d9] bg-[#fffefa] p-4 shadow-[0_8px_24px_rgba(56,49,39,.04)] max-sm:p-3">
         <h2 class="mb-3 text-center text-xs font-bold text-[#55534e]">Ô luyện viết</h2>
