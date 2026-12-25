@@ -1,13 +1,34 @@
 <script setup>
-import { computed } from "vue";
+import { computed, watch } from "vue";
 import { useRoute } from "vue-router";
 import { ArrowRightOutlined, CheckOutlined } from "@ant-design/icons-vue";
-import { getSet, writingCards, writingSummary } from "../flashcardsStore";
+import {
+  cardsFromWritingProgress,
+  getSet,
+  loadWritingProgress,
+  writingCards,
+  writingSummary,
+} from "../flashcardsStore";
 
 const route = useRoute();
 const activeSet = computed(() => getSet(route.params.setId));
 const primaryButtonClass =
   "!inline-flex !h-[46px] !items-center !justify-center !gap-2.5 !rounded-[10px] !border-[#7657d7] !bg-[#7657d7] !px-[19px] !text-[13px] !font-semibold !text-white";
+
+watch(
+  () => route.params.setId,
+  (setId) => {
+    const set = getSet(setId);
+    const savedProgress = loadWritingProgress("check", setId);
+    writingCards.value = set && savedProgress
+      ? cardsFromWritingProgress(set, savedProgress)
+      : [];
+    writingSummary.value = Array.isArray(savedProgress?.summary)
+      ? savedProgress.summary
+      : [];
+  },
+  { immediate: true },
+);
 </script>
 
 <template>

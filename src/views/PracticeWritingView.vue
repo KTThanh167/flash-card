@@ -2,7 +2,14 @@
 import { computed, nextTick, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import { ArrowLeftOutlined, ArrowRightOutlined, CheckOutlined } from "@ant-design/icons-vue";
-import { getSet } from "../flashcardsStore";
+import HanziStrokeGuide from "../components/HanziStrokeGuide.vue";
+import {
+  cardsFromWritingProgress,
+  getSet,
+  isDefaultSet,
+  loadWritingProgress,
+  saveWritingProgress,
+} from "../flashcardsStore";
 
 const route = useRoute();
 const activeSet = computed(() => getSet(route.params.setId));
@@ -30,14 +37,31 @@ watch(
   () => route.params.setId,
   async (setId) => {
     const set = getSet(setId);
-    cards.value = set ? [...set.cards] : [];
-    index.value = 0;
-    complete.value = false;
+    const savedProgress = loadWritingProgress("practice", setId);
+    cards.value = set
+      ? savedProgress
+        ? cardsFromWritingProgress(set, savedProgress)
+        : [...set.cards]
+      : [];
+    index.value = cards.value.length
+      ? Math.min(savedProgress?.index ?? 0, cards.value.length - 1)
+      : 0;
+    complete.value = Boolean(savedProgress?.complete);
+    saveProgress();
     await nextTick();
-    initializeCanvas();
+    if (!complete.value) initializeCanvas();
   },
   { immediate: true },
 );
+
+function saveProgress() {
+  if (!activeSet.value) return;
+  saveWritingProgress("practice", activeSet.value.id, {
+    cardIds: cards.value.map((card) => card.id),
+    index: index.value,
+    complete: complete.value,
+  });
+}
 
 function initializeCanvas() {
   if (!canvas.value) return;
@@ -109,15 +133,18 @@ function moveCard(direction) {
   if (nextIndex < 0) return;
   if (nextIndex >= cards.value.length) {
     complete.value = true;
+    saveProgress();
     return;
   }
   index.value = nextIndex;
   clearCanvas();
+  saveProgress();
 }
 
 async function restartPractice() {
   index.value = 0;
   complete.value = false;
+  saveProgress();
   await nextTick();
   initializeCanvas();
 }
@@ -181,9 +208,24 @@ async function restartPractice() {
       <section class="rounded-[18px] border border-[#ded4f7] bg-gradient-to-br from-[#f5f1ff] to-[#fffefa] p-4 shadow-[0_8px_24px_rgba(118,87,215,.06)] max-sm:p-3">
         <h2 class="mb-3 text-center text-xs font-bold text-[#7657d7]">Chữ mẫu để luyện theo</h2>
         <div class="grid h-[300px] place-items-center rounded-[12px] border border-[#e8e0f7] bg-[#fffefa]">
-          <span class="font-chinese text-[clamp(72px,14vw,118px)] leading-none text-[#7657d7]" lang="zh">{{ currentCard.chinese }}</span>
+          <HanziStrokeGuide
+            v-if="isDefaultSet(activeSet)"
+            :key="currentCard.id"
+            :text="currentCard.chinese"
+          />
+          <span
+            v-else
+            class="font-chinese text-[clamp(72px,14vw,118px)] leading-none text-[#7657d7]"
+            lang="zh"
+          >{{ currentCard.chinese }}</span>
         </div>
-        <p class="mb-0 mt-3 text-center text-xs text-[#898781]">Quan sát chữ mẫu rồi viết vào ô bên cạnh.</p>
+        <p class="mb-0 mt-3 text-center text-xs text-[#898781]">
+          {{
+            isDefaultSet(activeSet)
+              ? "Quan sát hoạt ảnh từng nét rồi viết vào ô bên cạnh."
+              : "Quan sát chữ mẫu rồi viết vào ô bên cạnh."
+          }}
+        </p>
       </section>
     </div>
 

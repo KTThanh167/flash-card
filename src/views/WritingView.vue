@@ -1,7 +1,15 @@
 <script setup>
-import { computed, nextTick, ref } from "vue";
+import { computed, nextTick, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { shuffle, getSet, writingCards, writingSummary } from "../flashcardsStore";
+import {
+  cardsFromWritingProgress,
+  getSet,
+  loadWritingProgress,
+  saveWritingProgress,
+  shuffle,
+  writingCards,
+  writingSummary,
+} from "../flashcardsStore";
 
 const route = useRoute();
 const router = useRouter();
@@ -15,8 +23,6 @@ let context = null;
 let drawing = false;
 let lastPoint = null;
 
-writingCards.value = activeSet.value ? shuffle(activeSet.value.cards) : [];
-writingSummary.value = [];
 const currentCard = computed(() => writingCards.value[index.value] ?? null);
 
 const primaryButtonClass =
@@ -24,10 +30,57 @@ const primaryButtonClass =
 const outlineButtonClass =
   "!inline-flex !h-[42px] !items-center !justify-center !gap-2 !rounded-[10px] !border-[#e8e5de] !bg-[#fffefa] !px-4 !text-[13px] !font-semibold";
 
+watch(
+  () => route.params.setId,
+  async (setId) => {
+    const set = getSet(setId);
+    const savedProgress = loadWritingProgress("check", setId);
+    const canResume = savedProgress && !savedProgress.complete;
+    writingCards.value = set
+      ? canResume
+        ? cardsFromWritingProgress(set, savedProgress)
+        : shuffle(set.cards)
+      : [];
+    writingSummary.value = canResume && Array.isArray(savedProgress.summary)
+      ? savedProgress.summary
+      : [];
+    index.value = writingCards.value.length
+      ? Math.min(canResume ? savedProgress.index : 0, writingCards.value.length - 1)
+      : 0;
+    started.value = Boolean(canResume && savedProgress.started);
+    result.value = canResume ? savedProgress.result ?? null : null;
+    persistProgress();
+    await nextTick();
+    if (started.value && !result.value) initializeCanvas();
+  },
+  { immediate: true },
+);
+
+function persistProgress(complete = false) {
+  if (!activeSet.value) return;
+  saveWritingProgress("check", activeSet.value.id, {
+    cardIds: writingCards.value.map((card) => card.id),
+    index: index.value,
+    summary: writingSummary.value,
+    result: result.value,
+    started: started.value,
+    complete,
+  });
+}
+
+function initializeCanvas() {
+  if (!canvas.value) return;
+  canvas.value.width = 800;
+  canvas.value.height = 400;
+  context = canvas.value.getContext("2d");
+  clearCanvas();
+}
+
 async function openCanvas() {
   started.value = true;
   result.value = null;
   erasing.value = false;
+  persistProgress();
   await nextTick();
   const element = canvas.value;
   if (!element) return;
@@ -117,6 +170,7 @@ function finishCard() {
   const summaryItem = { id: currentCard.value.id, chinese: currentCard.value.chinese, pinyin: currentCard.value.pinyin, meaning: currentCard.value.meaning, ...finished };
   if (found >= 0) writingSummary.value.splice(found, 1, summaryItem);
   else writingSummary.value.push(summaryItem);
+  persistProgress();
 }
 
 async function rewriteCard() {
@@ -125,12 +179,14 @@ async function rewriteCard() {
 
 function nextCard() {
   if (index.value >= writingCards.value.length - 1) {
+    persistProgress(true);
     router.push(`/sets/${activeSet.value.id}/check-writing/complete`);
     return;
   }
   index.value += 1;
   started.value = false;
   result.value = null;
+  persistProgress();
 }
 </script>
 

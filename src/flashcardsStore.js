@@ -4,6 +4,7 @@ import { message } from "ant-design-vue";
 export const STORAGE_KEY = "chu-hoa-flashcards-v1";
 const STARTER_SEED_KEY = "chu-hoa-starter-set-seeded-v1";
 const STARTER_SEED_VERSION = "6";
+const WRITING_PROGRESS_SESSION_KEY = "chu-hoa-writing-progress-v1";
 
 export const STARTER_SET = {
   id: "starter-buoi-1",
@@ -119,6 +120,62 @@ export function makeId() {
 
 export function getSet(setId) {
   return sets.value.find((set) => set.id === setId) ?? null;
+}
+
+function readWritingProgressRecords() {
+  const stored = sessionStorage.getItem(WRITING_PROGRESS_SESSION_KEY);
+  if (!stored) return {};
+  const records = JSON.parse(stored);
+  if (!records || typeof records !== "object" || Array.isArray(records)) {
+    throw new Error("Dữ liệu tiến độ luyện viết không hợp lệ.");
+  }
+  return records;
+}
+
+export function loadWritingProgress(mode, setId) {
+  try {
+    const progress = readWritingProgressRecords()[`${mode}:${setId}`];
+    if (!progress) return null;
+    if (
+      !Array.isArray(progress.cardIds) ||
+      !progress.cardIds.every((id) => typeof id === "string") ||
+      !Number.isInteger(progress.index) ||
+      progress.index < 0
+    ) {
+      throw new Error("Dữ liệu tiến độ luyện viết không hợp lệ.");
+    }
+    return progress;
+  } catch (error) {
+    console.error("Không thể khôi phục tiến độ luyện viết.", error);
+    message.warning("Không thể khôi phục tiến độ trong tab này.");
+    return null;
+  }
+}
+
+export function saveWritingProgress(mode, setId, progress) {
+  try {
+    const records = readWritingProgressRecords();
+    records[`${mode}:${setId}`] = progress;
+    sessionStorage.setItem(WRITING_PROGRESS_SESSION_KEY, JSON.stringify(records));
+    return true;
+  } catch (error) {
+    console.error("Không thể lưu tiến độ luyện viết.", error);
+    message.error("Không thể lưu tiến độ trong tab này.");
+    return false;
+  }
+}
+
+export function cardsFromWritingProgress(set, progress) {
+  if (!set) return [];
+  const cardsById = new Map(set.cards.map((card) => [card.id, card]));
+  const savedCards = progress
+    ? progress.cardIds.map((cardId) => cardsById.get(cardId)).filter(Boolean)
+    : [];
+  const savedIds = new Set(savedCards.map((card) => card.id));
+  return [
+    ...savedCards,
+    ...set.cards.filter((card) => !savedIds.has(card.id)),
+  ];
 }
 
 export function shuffle(items) {
