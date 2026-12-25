@@ -18,7 +18,7 @@ function openCreateSet() {
 }
 
 function openRenameSet(set) {
-  if (set.id === STARTER_SET.id) {
+  if (isDefaultSet(set)) {
     message.info("Bộ mặc định là bộ mẫu và không thể chỉnh sửa.");
     return;
   }
@@ -31,7 +31,7 @@ function submitSet() {
   const name = setForm.name.trim();
   if (!name) return;
   if (editingSetId.value) {
-    if (editingSetId.value === STARTER_SET.id) return;
+    if (isDefaultSet(sets.value.find((item) => item.id === editingSetId.value))) return;
     const set = sets.value.find((item) => item.id === editingSetId.value);
     if (set) set.name = name;
   } else {
@@ -44,7 +44,7 @@ function submitSet() {
 }
 
 function deleteSet(setId) {
-  if (setId === STARTER_SET.id) {
+  if (isDefaultSet(sets.value.find((set) => set.id === setId))) {
     message.info("Bộ mặc định là bộ mẫu và không thể xóa.");
     return;
   }

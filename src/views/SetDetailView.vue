@@ -3,7 +3,7 @@ import { computed, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { ArrowLeftOutlined, DeleteOutlined, EditOutlined, PlusOutlined, BookOutlined } from "@ant-design/icons-vue";
 import { message } from "ant-design-vue";
-import { getSet, makeId, saveSets, STARTER_SET } from "../flashcardsStore";
+import { getSet, isDefaultSet, makeId, saveSets } from "../flashcardsStore";
 
 const route = useRoute();
 const router = useRouter();
@@ -19,7 +19,7 @@ const outlineButtonClass =
   "!inline-flex !h-[42px] !items-center !justify-center !gap-2 !rounded-[10px] !border-[#e8e5de] !bg-[#fffefa] !px-4 !text-[13px] !font-semibold";
 
 function openRenameSet() {
-  if (!activeSet.value || activeSet.value.id === STARTER_SET.id) {
+  if (!activeSet.value || isDefaultSet(activeSet.value)) {
     message.info("Bộ mặc định là bộ mẫu và không thể chỉnh sửa.");
     return;
   }
@@ -28,7 +28,7 @@ function openRenameSet() {
 }
 
 function submitSetName() {
-  if (!activeSet.value || activeSet.value.id === STARTER_SET.id) return;
+  if (!activeSet.value || isDefaultSet(activeSet.value)) return;
   const name = setForm.name.trim();
   if (!name) return;
   activeSet.value.name = name;
@@ -36,7 +36,7 @@ function submitSetName() {
 }
 
 function openNewCard() {
-  if (!activeSet.value || activeSet.value.id === STARTER_SET.id) {
+  if (!activeSet.value || isDefaultSet(activeSet.value)) {
     message.info("Bộ mặc định là bộ mẫu và không thể chỉnh sửa.");
     return;
   }
@@ -47,7 +47,7 @@ function openNewCard() {
 }
 
 function submitCard() {
-  if (!activeSet.value || activeSet.value.id === STARTER_SET.id) return;
+  if (!activeSet.value || isDefaultSet(activeSet.value)) return;
   const card = {
     id: makeId(),
     chinese: cardForm.chinese.trim(),
@@ -63,7 +63,7 @@ function submitCard() {
 }
 
 function deleteCard(cardId) {
-  if (!activeSet.value || activeSet.value.id === STARTER_SET.id) return;
+  if (!activeSet.value || isDefaultSet(activeSet.value)) return;
   activeSet.value.cards = activeSet.value.cards.filter((card) => card.id !== cardId);
   if (saveSets()) message.success("Đã xóa thẻ.");
 }
@@ -82,7 +82,7 @@ function deleteCard(cardId) {
         <h1 class="mb-2 text-[clamp(28px,4vw,38px)] tracking-[-1.5px]">{{ activeSet.name }}</h1>
         <p class="mb-0 text-[13px] text-[#898781]">{{ activeSet.cards.length }} từ vựng trong bộ</p>
       </div>
-      <div v-if="activeSet.id !== STARTER_SET.id" class="flex gap-[9px] max-sm:w-full">
+      <div v-if="!isDefaultSet(activeSet)" class="flex gap-[9px] max-sm:w-full">
         <a-button :class="outlineButtonClass" class="max-sm:flex-1" @click="openRenameSet"><EditOutlined /> Đổi tên</a-button>
         <a-button type="primary" :class="primaryButtonClass" class="max-sm:flex-1" @click="openNewCard"><PlusOutlined /> Thêm thẻ</a-button>
       </div>
@@ -113,7 +113,7 @@ function deleteCard(cardId) {
           <span class="text-[11px] text-[#b0aca4]">{{ String(index + 1).padStart(2, "0") }}</span>
           <span class="font-chinese text-[21px] max-sm:text-[19px]" lang="zh">{{ card.chinese }}</span>
           <span class="text-xs text-[#77756e]">{{ card.pinyin }} <span class="text-[13px] text-[#45433f]">· {{ card.meaning }}</span></span>
-          <a-popconfirm v-if="activeSet.id !== STARTER_SET.id" title="Xóa thẻ này?" ok-text="Xóa" cancel-text="Hủy" @confirm="deleteCard(card.id)">
+          <a-popconfirm v-if="!isDefaultSet(activeSet)" title="Xóa thẻ này?" ok-text="Xóa" cancel-text="Hủy" @confirm="deleteCard(card.id)">
             <a-button aria-label="Xóa thẻ"><DeleteOutlined /></a-button>
           </a-popconfirm>
         </article>

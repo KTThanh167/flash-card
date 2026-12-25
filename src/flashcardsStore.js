@@ -3,7 +3,7 @@ import { message } from "ant-design-vue";
 
 export const STORAGE_KEY = "chu-hoa-flashcards-v1";
 const STARTER_SEED_KEY = "chu-hoa-starter-set-seeded-v1";
-const STARTER_SEED_VERSION = "4";
+const STARTER_SEED_VERSION = "5";
 
 export const STARTER_SET = {
   id: "starter-buoi-1",
@@ -21,6 +21,28 @@ export const STARTER_SET = {
     { id: "starter-buoi-1-card-10", chinese: "谢谢", pinyin: "xiè xie", meaning: "Cảm ơn" },
     { id: "starter-buoi-1-card-11", chinese: "你们", pinyin: "nǐ men", meaning: "Các bạn, các anh chị" },
     { id: "starter-buoi-1-card-12", chinese: "再见", pinyin: "zài jiàn", meaning: "Tạm biệt" },
+  ],
+};
+
+export const STARTER_SET_2 = {
+  id: "starter-buoi-2",
+  name: "Bài 2: 我叫李文",
+  cards: [
+    { id: "starter-buoi-2-card-01", chinese: "请问", pinyin: "qǐng wèn", meaning: "Xin hỏi" },
+    { id: "starter-buoi-2-card-02", chinese: "你", pinyin: "nǐ", meaning: "Bạn, em..." },
+    { id: "starter-buoi-2-card-03", chinese: "叫", pinyin: "jiào", meaning: "Gọi là, tên là" },
+    { id: "starter-buoi-2-card-04", chinese: "什么", pinyin: "shén me", meaning: "Gì, cái gì" },
+    { id: "starter-buoi-2-card-05", chinese: "名字", pinyin: "míng zi", meaning: "Tên" },
+    { id: "starter-buoi-2-card-06", chinese: "我", pinyin: "wǒ", meaning: "Tôi, tớ, mình" },
+    { id: "starter-buoi-2-card-07", chinese: "不", pinyin: "bù", meaning: "Không" },
+    { id: "starter-buoi-2-card-08", chinese: "是", pinyin: "shì", meaning: "Phải, là" },
+    { id: "starter-buoi-2-card-09", chinese: "对不起", pinyin: "duì bu qǐ", meaning: "Xin lỗi" },
+    { id: "starter-buoi-2-card-10", chinese: "没关系", pinyin: "méi guān xi", meaning: "Không sao" },
+    { id: "starter-buoi-2-card-11", chinese: "没事", pinyin: "méi shì", meaning: "Không sao, không vấn đề" },
+    { id: "starter-buoi-2-card-12", chinese: "很", pinyin: "hěn", meaning: "Rất" },
+    { id: "starter-buoi-2-card-13", chinese: "高兴", pinyin: "gāo xìng", meaning: "Vui mừng" },
+    { id: "starter-buoi-2-card-14", chinese: "认识", pinyin: "rèn shi", meaning: "Quen biết" },
+    { id: "starter-buoi-2-card-15", chinese: "也", pinyin: "yě", meaning: "Cũng" },
   ],
 };
 
@@ -53,6 +75,13 @@ function loadSets() {
           meaning: meanings.get(card?.id) ?? card.meaning,
         }));
       }
+      const starter2Index = parsed.findIndex((set) => set.id === STARTER_SET_2.id);
+      if (starter2Index === -1) {
+        parsed = [...parsed, { ...STARTER_SET_2, cards: STARTER_SET_2.cards.map((card) => ({ ...card })) }];
+      } else {
+        parsed[starter2Index].name = STARTER_SET_2.name;
+        parsed[starter2Index].cards = STARTER_SET_2.cards.map((card) => ({ ...card }));
+      }
       localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
       localStorage.setItem(STARTER_SEED_KEY, STARTER_SEED_VERSION);
     }
@@ -67,11 +96,12 @@ export const writingSummary = ref([]);
 export const writingCards = ref([]);
 
 export function isDefaultSet(set) {
-  return set.id === STARTER_SET.id;
+  return set?.id === STARTER_SET.id || set?.id === STARTER_SET_2.id;
 }
 
 export const orderedSets = computed(() => [
-  ...sets.value.filter(isDefaultSet),
+  ...sets.value.filter((set) => set.id === STARTER_SET.id),
+  ...sets.value.filter((set) => set.id === STARTER_SET_2.id),
   ...sets.value.filter((set) => !isDefaultSet(set)),
 ]);
 
