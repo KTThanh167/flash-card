@@ -1,5 +1,5 @@
 <script setup>
-import { computed, reactive, ref } from "vue";
+import { computed, nextTick, reactive, ref } from "vue";
 import {
   ArrowLeftOutlined,
   ArrowRightOutlined,
@@ -189,6 +189,14 @@ const screen = ref(activeSetId.value ? "detail" : "home");
 const studyCards = ref([]);
 const studyIndex = ref(0);
 const showingMeaning = ref(false);
+const writingCards = ref([]);
+const writingIndex = ref(0);
+const writingStarted = ref(false);
+const writingResult = ref(null);
+const writingCanvas = ref(null);
+const isDrawing = ref(false);
+let drawingContext = null;
+let lastCanvasPoint = null;
 const setModalOpen = ref(false);
 const cardModalOpen = ref(false);
 const editingSetId = ref(null);
@@ -210,6 +218,9 @@ const orderedSets = computed(() => [
 ]);
 const currentStudyCard = computed(
   () => studyCards.value[studyIndex.value] ?? null,
+);
+const currentWritingCard = computed(
+  () => writingCards.value[writingIndex.value] ?? null,
 );
 const progress = computed(() =>
   studyCards.value.length
@@ -351,6 +362,129 @@ function startStudy() {
   studyIndex.value = 0;
   showingMeaning.value = false;
   screen.value = "study";
+}
+
+function startWriting() {
+  if (!activeSet.value?.cards.length) return;
+  writingCards.value = shuffle(activeSet.value.cards);
+  writingIndex.value = 0;
+  writingStarted.value = false;
+  writingResult.value = null;
+  screen.value = "writing";
+}
+
+async function openWritingCanvas() {
+  writingStarted.value = true;
+  writingResult.value = null;
+  await nextTick();
+
+  const canvas = writingCanvas.value;
+  if (!canvas) return;
+  canvas.width = 800;
+  canvas.height = 400;
+  drawingContext = canvas.getContext("2d");
+  clearWritingCanvas();
+}
+
+function clearWritingCanvas() {
+  if (!drawingContext) return;
+  const canvas = writingCanvas.value;
+  if (!canvas) return;
+
+  drawingContext.fillStyle = "#fffefa";
+  drawingContext.fillRect(0, 0, canvas.width, canvas.height);
+  drawingContext.strokeStyle = "#e8dff5";
+  drawingContext.lineWidth = 2;
+  drawingContext.setLineDash([10, 8]);
+
+  const centerX = canvas.width / 2;
+  const centerY = canvas.height / 2;
+  drawingContext.beginPath();
+  drawingContext.moveTo(centerX, 0);
+  drawingContext.lineTo(centerX, canvas.height);
+  drawingContext.moveTo(0, centerY);
+  drawingContext.lineTo(canvas.width, centerY);
+  drawingContext.stroke();
+  drawingContext.setLineDash([]);
+}
+
+function getCanvasPoint(event) {
+  const canvas = writingCanvas.value;
+  const rect = canvas.getBoundingClientRect();
+  return {
+    x: ((event.clientX - rect.left) / rect.width) * canvas.width,
+    y: ((event.clientY - rect.top) / rect.height) * canvas.height,
+  };
+}
+
+function beginDrawing(event) {
+  if (!drawingContext) return;
+  isDrawing.value = true;
+  event.currentTarget.setPointerCapture?.(event.pointerId);
+  lastCanvasPoint = getCanvasPoint(event);
+}
+
+function drawOnCanvas(event) {
+  if (!isDrawing.value || !drawingContext) return;
+  const point = getCanvasPoint(event);
+  drawingContext.beginPath();
+  drawingContext.moveTo(lastCanvasPoint.x, lastCanvasPoint.y);
+  drawingContext.lineTo(point.x, point.y);
+  drawingContext.strokeStyle = "#242323";
+  drawingContext.lineWidth = 12;
+  drawingContext.lineCap = "round";
+  drawingContext.lineJoin = "round";
+  drawingContext.stroke();
+  lastCanvasPoint = point;
+}
+
+function endDrawing(event) {
+  if (!isDrawing.value) return;
+  isDrawing.value = false;
+  event.currentTarget.releasePointerCapture?.(event.pointerId);
+  lastCanvasPoint = null;
+}
+
+function createCorrectWritingImage(text) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 800;
+  canvas.height = 400;
+  const context = canvas.getContext("2d");
+  context.fillStyle = "#fffefa";
+  context.fillRect(0, 0, canvas.width, canvas.height);
+
+  const fontSize = text.length > 8 ? 62 : text.length > 4 ? 82 : 150;
+  context.fillStyle = "#7657d7";
+  context.textAlign = "center";
+  context.textBaseline = "middle";
+  context.font = `600 ${fontSize}px "Microsoft YaHei", "PingFang SC", sans-serif`;
+  context.fillText(text, canvas.width / 2, canvas.height / 2);
+  return canvas.toDataURL("image/png");
+}
+
+function finishWritingCard() {
+  const card = writingCards.value[writingIndex.value];
+  if (!card || !writingCanvas.value) return;
+  writingResult.value = {
+    userImage: writingCanvas.value.toDataURL("image/png"),
+    correctImage: createCorrectWritingImage(card.chinese),
+  };
+}
+
+function nextWritingCard() {
+  if (writingIndex.value >= writingCards.value.length - 1) {
+    screen.value = "writingComplete";
+    return;
+  }
+  writingIndex.value += 1;
+  writingStarted.value = false;
+  writingResult.value = null;
+}
+
+function backWritingToSet() {
+  writingStarted.value = false;
+  writingResult.value = null;
+  screen.value = "detail";
 }
 
 function toggleCardFace() {
@@ -626,21 +760,31 @@ function backToSet() {
           >
             <div>
               <strong class="mb-1 block text-[13px]"
-                >Sẵn sàng ôn tập chưa?</strong
+                >Chọn cách luyện tập</strong
               >
               <span class="text-xs text-[#77718d]"
                 >Thứ tự thẻ sẽ được xáo trộn mỗi lần bạn bắt đầu.</span
               >
             </div>
-            <a-button
-              type="primary"
-              :class="primaryButtonClass"
-              :disabled="!activeSet.cards.length"
-              class="max-sm:w-full"
-              @click="startStudy"
-            >
-              Bắt đầu học <ArrowRightOutlined />
-            </a-button>
+            <div class="flex gap-[9px] max-sm:w-full">
+              <a-button
+                :class="outlineButtonClass"
+                :disabled="!activeSet.cards.length"
+                class="max-sm:flex-1"
+                @click="startWriting"
+              >
+                Luyện chữ Hán
+              </a-button>
+              <a-button
+                type="primary"
+                :class="primaryButtonClass"
+                :disabled="!activeSet.cards.length"
+                class="max-sm:flex-1"
+                @click="startStudy"
+              >
+                Flash card
+              </a-button>
+            </div>
           </section>
 
           <section aria-labelledby="word-list-heading">
@@ -716,6 +860,162 @@ function backToSet() {
               </div>
             </div>
           </section>
+        </section>
+
+        <section
+          v-else-if="screen === 'writing' && currentWritingCard"
+          key="writing"
+          class="mx-auto max-w-[650px]"
+        >
+          <nav
+            class="mb-[30px] flex items-center gap-[9px] text-xs text-[#aaa69e]"
+            aria-label="Đường dẫn"
+          >
+            <button
+              class="bg-transparent p-0 text-[#77756e] hover:text-[#7657d7]"
+              type="button"
+              @click="backWritingToSet"
+            >
+              {{ activeSet?.name }}
+            </button>
+            <span>/</span><span class="text-[#242323]">Luyện chữ Hán</span>
+          </nav>
+
+          <div class="mb-[22px] flex items-center justify-between">
+            <h1 class="m-0 text-xl font-bold tracking-[-.5px]">
+              Luyện chữ Hán
+            </h1>
+            <span class="text-xs text-[#898781]">
+              Từ {{ writingIndex + 1 }} / {{ writingCards.length }}
+            </span>
+          </div>
+
+          <a-progress
+            :percent="
+              writingCards.length
+                ? Math.round(((writingIndex + 1) / writingCards.length) * 100)
+                : 0
+            "
+            :show-info="false"
+            class="mb-[22px] [&_.ant-progress-inner]:!bg-[#e9e6df] [&_.ant-progress-bg]:!bg-[#7657d7]"
+          />
+
+          <div
+            class="rounded-[20px] border border-[#e7e2d9] bg-[#fffefa] p-[28px] text-center shadow-[0_14px_40px_rgba(56,49,39,.06)] max-sm:p-5"
+          >
+            <span
+              class="mb-[10px] block text-[10px] font-bold tracking-[1.4px] text-[#aaa69e]"
+            >
+              NGHĨA TIẾNG VIỆT
+            </span>
+            <div class="text-[clamp(30px,7vw,44px)] font-semibold tracking-[-1px]">
+              {{ currentWritingCard.meaning }}
+            </div>
+            <p class="mb-0 mt-2 text-[13px] text-[#7657d7]">
+              {{ currentWritingCard.pinyin }}
+            </p>
+
+            <template v-if="!writingStarted">
+              <a-button
+                type="primary"
+                :class="primaryButtonClass"
+                class="mt-7"
+                @click="openWritingCanvas"
+              >
+                Luyện viết
+              </a-button>
+            </template>
+
+            <template v-else-if="writingStarted && !writingResult">
+              <div class="mt-6">
+                <canvas
+                  ref="writingCanvas"
+                  class="h-[300px] w-full cursor-crosshair rounded-[14px] border border-[#e4dfd5] bg-[#fffefa] touch-none"
+                  @pointerdown="beginDrawing"
+                  @pointermove="drawOnCanvas"
+                  @pointerup="endDrawing"
+                  @pointercancel="endDrawing"
+                ></canvas>
+                <div class="mt-3 flex justify-center gap-[9px]">
+                  <a-button
+                    :class="outlineButtonClass"
+                    @click="clearWritingCanvas"
+                  >
+                    Viết lại
+                  </a-button>
+                  <a-button
+                    type="primary"
+                    :class="primaryButtonClass"
+                    @click="finishWritingCard"
+                  >
+                    Xong
+                  </a-button>
+                </div>
+              </div>
+            </template>
+
+            <template v-else>
+              <div class="mt-6 grid grid-cols-2 gap-3 max-sm:gap-2">
+                <div>
+                  <span class="mb-2 block text-[11px] font-semibold text-[#898781]">
+                    Chữ bạn vừa viết
+                  </span>
+                  <img
+                    :src="writingResult.userImage"
+                    alt="Chữ Hán do bạn vừa viết"
+                    class="h-[220px] w-full rounded-[14px] border border-[#e4dfd5] bg-[#fffefa] object-contain max-sm:h-[170px]"
+                  />
+                </div>
+                <div>
+                  <span class="mb-2 block text-[11px] font-semibold text-[#7657d7]">
+                    Chữ kết quả đúng
+                  </span>
+                  <img
+                    :src="writingResult.correctImage"
+                    alt="Chữ Hán kết quả đúng"
+                    class="h-[220px] w-full rounded-[14px] border border-[#ded4f7] bg-[#fffefa] object-contain max-sm:h-[170px]"
+                  />
+                </div>
+              </div>
+              <a-button
+                type="primary"
+                :class="primaryButtonClass"
+                class="mt-5"
+                @click="nextWritingCard"
+              >
+                {{
+                  writingIndex === writingCards.length - 1
+                    ? "Hoàn thành"
+                    : "Từ tiếp theo"
+                }}
+              </a-button>
+            </template>
+          </div>
+        </section>
+
+        <section
+          v-else-if="screen === 'writingComplete'"
+          key="writingComplete"
+          class="mx-auto mt-[88px] max-w-[520px] text-center"
+        >
+          <div
+            class="mx-auto mb-[25px] grid size-[88px] place-items-center rounded-[26px] border border-[#e5dcff] bg-[#eee9ff] text-[38px] text-[#7657d7]"
+          >
+            <CheckOutlined />
+          </div>
+          <span
+            class="mb-[13px] block text-[10px] font-bold tracking-[1.65px] text-[#7657d7]"
+            >Luyện viết hoàn tất</span
+          >
+          <h1 class="mb-3 text-[clamp(30px,5vw,40px)] tracking-[-1.5px]">
+            Bạn đã luyện xong<br />{{ writingCards.length }} chữ!
+          </h1>
+          <p class="mb-[25px] text-sm leading-[1.7] text-[#77756e]">
+            Tiếp tục luyện thêm để chữ viết trở nên chắc tay hơn.
+          </p>
+          <a-button type="primary" :class="primaryButtonClass" @click="backWritingToSet">
+            Quay lại bộ thẻ <ArrowRightOutlined />
+          </a-button>
         </section>
 
         <section
