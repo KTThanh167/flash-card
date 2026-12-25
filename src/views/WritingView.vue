@@ -202,7 +202,10 @@ function nextCard() {
     </div>
     <a-progress :percent="Math.round(((index + 1) / writingCards.length) * 100)" :show-info="false" class="mb-[22px] [&_.ant-progress-inner]:!bg-[#e9e6df] [&_.ant-progress-bg]:!bg-[#7657d7]" />
 
-    <div class="writing-surface rounded-[20px] border border-[#e7e2d9] bg-[#fffefa] p-[28px] text-center shadow-[0_14px_40px_rgba(56,49,39,.06)] max-sm:p-5">
+    <div
+      class="writing-surface rounded-[20px] border border-[#e7e2d9] bg-[#fffefa] p-[28px] text-center shadow-[0_14px_40px_rgba(56,49,39,.06)] max-sm:p-5"
+      @selectstart.prevent
+    >
       <span class="mb-[10px] block text-[10px] font-bold tracking-[1.4px] text-[#aaa69e]">GỢI Ý TIẾNG VIỆT</span>
       <div class="text-[clamp(30px,7vw,44px)] font-semibold">{{ currentCard.meaning }}</div>
       <p class="mb-0 mt-2 text-[13px] text-[#7657d7]">{{ currentCard.pinyin }}</p>

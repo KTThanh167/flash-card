@@ -186,7 +186,10 @@ async function restartPractice() {
     </div>
 
     <div v-if="!complete" class="grid grid-cols-2 gap-4 max-sm:grid-cols-1">
-      <section class="writing-surface rounded-[18px] border border-[#e7e2d9] bg-[#fffefa] p-4 shadow-[0_8px_24px_rgba(56,49,39,.04)] max-sm:p-3">
+      <section
+        class="writing-surface rounded-[18px] border border-[#e7e2d9] bg-[#fffefa] p-4 shadow-[0_8px_24px_rgba(56,49,39,.04)] max-sm:p-3"
+        @selectstart.prevent
+      >
         <h2 class="mb-3 text-center text-xs font-bold text-[#55534e]">Ô luyện viết</h2>
         <canvas
           ref="canvas"
