@@ -1,7 +1,7 @@
 <script setup>
 import { computed, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { ArrowLeftOutlined, DeleteOutlined, EditOutlined, PlusOutlined, BookOutlined } from "@ant-design/icons-vue";
+import { ArrowLeftOutlined, DeleteOutlined, EditOutlined, PlusOutlined } from "@ant-design/icons-vue";
 import { message } from "ant-design-vue";
 import { getSet, isDefaultSet, makeId, saveSets } from "../flashcardsStore";
 
@@ -109,10 +109,19 @@ function deleteCard(cardId) {
         <span class="text-xs text-[#898781]">{{ activeSet.cards.length }} thẻ</span>
       </div>
       <div v-if="activeSet.cards.length" class="grid gap-[9px]">
-        <article v-for="(card, index) in activeSet.cards" :key="card.id" class="grid grid-cols-[58px_minmax(100px,1fr)_minmax(100px,1.5fr)_32px] items-center gap-[14px] rounded-xl border border-[#e8e5de] bg-[#fffefa] px-[15px] py-[13px] max-sm:grid-cols-[25px_minmax(58px,.65fr)_minmax(75px,1fr)_28px] max-sm:gap-[6px] max-sm:px-[7px]">
+        <article v-for="(card, index) in activeSet.cards" :key="card.id" class="grid grid-cols-[38px_minmax(100px,.7fr)_minmax(100px,1.5fr)_auto_32px] items-center gap-[14px] rounded-xl border border-[#e8e5de] bg-[#fffefa] px-[15px] py-[13px] max-sm:grid-cols-[20px_minmax(45px,.65fr)_minmax(60px,1fr)_32px_28px] max-sm:gap-[6px] max-sm:px-[7px]">
           <span class="text-[11px] text-[#b0aca4]">{{ String(index + 1).padStart(2, "0") }}</span>
           <span class="font-chinese text-[21px] max-sm:text-[19px]" lang="zh">{{ card.chinese }}</span>
           <span class="text-xs text-[#77756e]">{{ card.pinyin }} <span class="text-[13px] text-[#45433f]">· {{ card.meaning }}</span></span>
+          <RouterLink :to="{ name: 'writing-practice-card', params: { setId: activeSet.id, cardId: card.id } }">
+            <a-button
+              size="small"
+              :aria-label="`Tập viết từ ${card.chinese}`"
+              class="!h-[34px] !rounded-lg !border-[#e8e5de] !px-2 !text-[11px]"
+            >
+              <EditOutlined /><span class="max-sm:hidden">Tập viết</span>
+            </a-button>
+          </RouterLink>
           <a-popconfirm v-if="!isDefaultSet(activeSet)" title="Xóa thẻ này?" ok-text="Xóa" cancel-text="Hủy" @confirm="deleteCard(card.id)">
             <a-button aria-label="Xóa thẻ"><DeleteOutlined /></a-button>
           </a-popconfirm>

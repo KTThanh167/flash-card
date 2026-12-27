@@ -11,6 +11,7 @@ const router = createRouter({
     { path: "/", name: "home", component: HomeView },
     { path: "/sets/:setId", name: "set-detail", component: SetDetailView },
     { path: "/sets/:setId/study", redirect: (to) => `/sets/${to.params.setId}` },
+    { path: "/sets/:setId/practice-writing/:cardId", name: "writing-practice-card", component: PracticeWritingView },
     { path: "/sets/:setId/practice-writing", name: "writing-practice", component: PracticeWritingView },
     { path: "/sets/:setId/check-writing", name: "writing-check", component: WritingView },
     { path: "/sets/:setId/check-writing/complete", name: "writing-check-complete", component: WritingCompleteView },

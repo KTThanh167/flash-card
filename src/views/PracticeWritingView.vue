@@ -6,7 +6,6 @@ import HanziStrokeGuide from "../components/HanziStrokeGuide.vue";
 import {
   cardsFromWritingProgress,
   getSet,
-  isDefaultSet,
   loadWritingProgress,
   saveWritingProgress,
 } from "../flashcardsStore";
@@ -35,20 +34,29 @@ const outlineButtonClass =
   "!inline-flex !h-[42px] !items-center !justify-center !gap-2 !rounded-[10px] !border-[#e8e5de] !bg-[#fffefa] !px-4 !text-[13px] !font-semibold";
 
 watch(
-  () => route.params.setId,
-  async (setId) => {
+  () => [route.params.setId, route.params.cardId],
+  async ([setId, cardId]) => {
     const set = getSet(setId);
-    const savedProgress = loadWritingProgress("practice", setId);
+    const selectedCard = cardId
+      ? set?.cards.find((card) => card.id === cardId)
+      : null;
+    const savedProgress = cardId
+      ? null
+      : loadWritingProgress("practice", setId);
     cards.value = set
-      ? savedProgress
-        ? cardsFromWritingProgress(set, savedProgress)
-        : [...set.cards]
+      ? cardId
+        ? selectedCard
+          ? [selectedCard]
+          : []
+        : savedProgress
+          ? cardsFromWritingProgress(set, savedProgress)
+          : [...set.cards]
       : [];
     index.value = cards.value.length
       ? Math.min(savedProgress?.index ?? 0, cards.value.length - 1)
       : 0;
     complete.value = Boolean(savedProgress?.complete);
-    saveProgress();
+    if (!cardId && cards.value.length) saveProgress();
     await nextTick();
     if (!complete.value) initializeCanvas();
   },
@@ -56,7 +64,7 @@ watch(
 );
 
 function saveProgress() {
-  if (!activeSet.value) return;
+  if (!activeSet.value || route.params.cardId) return;
   saveWritingProgress("practice", activeSet.value.id, {
     cardIds: cards.value.map((card) => card.id),
     index: index.value,
@@ -232,22 +240,12 @@ async function restartPractice() {
         <h2 class="mb-3 text-center text-xs font-bold text-[#7657d7]">Chữ mẫu để luyện theo</h2>
         <div class="grid h-[300px] place-items-center rounded-[12px] border border-[#e8e0f7] bg-[#fffefa]">
           <HanziStrokeGuide
-            v-if="isDefaultSet(activeSet)"
             :key="currentCard.id"
             :text="currentCard.chinese"
           />
-          <span
-            v-else
-            class="font-chinese text-[clamp(72px,14vw,118px)] leading-none text-[#7657d7]"
-            lang="zh"
-          >{{ currentCard.chinese }}</span>
         </div>
         <p class="mb-0 mt-3 text-center text-xs text-[#898781]">
-          {{
-            isDefaultSet(activeSet)
-              ? "Quan sát hoạt ảnh từng nét rồi viết vào ô bên cạnh."
-              : "Quan sát chữ mẫu rồi viết vào ô bên cạnh."
-          }}
+          Quan sát hoạt ảnh từng nét rồi viết vào ô bên cạnh.
         </p>
       </section>
     </div>
@@ -277,6 +275,10 @@ async function restartPractice() {
     </section>
   </section>
 
+  <section v-else-if="activeSet && route.params.cardId" class="text-center">
+    <h1>Không tìm thấy từ này</h1>
+    <RouterLink :to="`/sets/${activeSet.id}`">Quay lại bộ từ</RouterLink>
+  </section>
   <section v-else-if="activeSet" class="text-center">
     <h1>Bộ từ này chưa có thẻ nào</h1>
     <RouterLink :to="`/sets/${activeSet.id}`">Quay lại bộ từ</RouterLink>
