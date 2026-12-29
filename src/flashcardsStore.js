@@ -3,7 +3,7 @@ import { message } from "ant-design-vue";
 
 export const STORAGE_KEY = "chu-hoa-flashcards-v1";
 const STARTER_SEED_KEY = "chu-hoa-starter-set-seeded-v1";
-const STARTER_SEED_VERSION = "6";
+const STARTER_SEED_VERSION = "7";
 const WRITING_PROGRESS_SESSION_KEY = "chu-hoa-writing-progress-v1";
 
 export const STARTER_SET = {
@@ -47,7 +47,35 @@ export const STARTER_SET_2 = {
   ],
 };
 
-export const DEFAULT_SETS = [STARTER_SET, STARTER_SET_2];
+export const STARTER_SET_3 = {
+  id: "starter-buoi-3",
+  name: "Bài 3: 我是中国人",
+  cards: [
+    { id: "starter-buoi-3-card-01", chinese: "人", pinyin: "rén", meaning: "Người" },
+    { id: "starter-buoi-3-card-02", chinese: "的", pinyin: "de", meaning: "Của" },
+    { id: "starter-buoi-3-card-03", chinese: "太", pinyin: "tài", meaning: "Quá, lắm" },
+    { id: "starter-buoi-3-card-04", chinese: "我们", pinyin: "wǒ men", meaning: "Chúng tôi, chúng ta" },
+    { id: "starter-buoi-3-card-05", chinese: "中文", pinyin: "zhōng wén", meaning: "Tiếng Trung, tiếng Hoa" },
+    { id: "starter-buoi-3-card-06", chinese: "汉语", pinyin: "hàn yǔ", meaning: "Tiếng Trung, tiếng Hán" },
+    { id: "starter-buoi-3-card-07", chinese: "这", pinyin: "zhè", meaning: "Đây, này" },
+    { id: "starter-buoi-3-card-08", chinese: "谁", pinyin: "shéi", meaning: "Ai" },
+    { id: "starter-buoi-3-card-09", chinese: "女朋友", pinyin: "nǚ péng you", meaning: "Bạn gái" },
+    { id: "starter-buoi-3-card-10", chinese: "哪儿", pinyin: "nǎr", meaning: "Ở đâu, nào" },
+    { id: "starter-buoi-3-card-11", chinese: "国", pinyin: "guó", meaning: "Quốc gia" },
+    { id: "starter-buoi-3-card-12", chinese: "她", pinyin: "tā", meaning: "Cô ấy" },
+    { id: "starter-buoi-3-card-13", chinese: "他", pinyin: "tā", meaning: "Anh ấy" },
+    { id: "starter-buoi-3-card-14", chinese: "喂", pinyin: "wéi", meaning: "A lô" },
+    { id: "starter-buoi-3-card-15", chinese: "姐姐", pinyin: "jiě jie", meaning: "Chị gái" },
+    { id: "starter-buoi-3-card-16", chinese: "工作", pinyin: "gōng zuò", meaning: "Công việc" },
+    { id: "starter-buoi-3-card-17", chinese: "还", pinyin: "hái", meaning: "Vẫn, còn" },
+    { id: "starter-buoi-3-card-18", chinese: "忙", pinyin: "máng", meaning: "Bận" },
+    { id: "starter-buoi-3-card-19", chinese: "吗", pinyin: "ma", meaning: "Trợ từ nghi vấn (phải không?)" },
+    { id: "starter-buoi-3-card-20", chinese: "对", pinyin: "duì", meaning: "Đúng" },
+    { id: "starter-buoi-3-card-21", chinese: "想", pinyin: "xiǎng", meaning: "Muốn, nhớ" },
+  ],
+};
+
+export const DEFAULT_SETS = [STARTER_SET, STARTER_SET_2, STARTER_SET_3];
 
 function loadSets() {
   let parsed = [];
