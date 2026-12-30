@@ -109,10 +109,13 @@ function deleteCard(cardId) {
         <span class="text-xs text-[#898781]">{{ activeSet.cards.length }} thẻ</span>
       </div>
       <div v-if="activeSet.cards.length" class="grid gap-[9px]">
-        <article v-for="(card, index) in activeSet.cards" :key="card.id" class="grid grid-cols-[38px_minmax(100px,.7fr)_minmax(100px,1.5fr)_auto_32px] items-center gap-[14px] rounded-xl border border-[#e8e5de] bg-[#fffefa] px-[15px] py-[13px] max-sm:grid-cols-[20px_minmax(45px,.65fr)_minmax(60px,1fr)_32px_28px] max-sm:gap-[6px] max-sm:px-[7px]">
+        <article v-for="(card, index) in activeSet.cards" :key="card.id" class="grid grid-cols-[38px_minmax(100px,.9fr)_minmax(100px,1.3fr)_auto_32px] items-center gap-[14px] rounded-xl border border-[#e8e5de] bg-[#fffefa] px-[15px] py-[13px] max-sm:grid-cols-[20px_minmax(0,1fr)_minmax(0,1fr)_32px_28px] max-sm:gap-[6px] max-sm:px-[7px]">
           <span class="text-[11px] text-[#b0aca4]">{{ String(index + 1).padStart(2, "0") }}</span>
-          <span class="font-chinese text-[21px] max-sm:text-[19px]" lang="zh">{{ card.chinese }}</span>
-          <span class="text-xs text-[#77756e]">{{ card.pinyin }} <span class="text-[13px] text-[#45433f]">· {{ card.meaning }}</span></span>
+          <div class="flex min-w-0 items-baseline gap-2">
+            <span class="shrink-0 font-chinese text-[21px] max-sm:text-[19px]" lang="zh">{{ card.chinese }}</span>
+            <span class="min-w-0 truncate text-xs text-[#77756e]">{{ card.pinyin }}</span>
+          </div>
+          <span class="min-w-0 text-[13px] text-[#45433f]">{{ card.meaning }}</span>
           <RouterLink :to="{ name: 'writing-practice-card', params: { setId: activeSet.id, cardId: card.id } }">
             <a-button
               size="small"
