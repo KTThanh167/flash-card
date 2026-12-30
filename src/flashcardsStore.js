@@ -3,7 +3,7 @@ import { message } from "ant-design-vue";
 
 export const STORAGE_KEY = "chu-hoa-flashcards-v1";
 const STARTER_SEED_KEY = "chu-hoa-starter-set-seeded-v1";
-const STARTER_SEED_VERSION = "7";
+const STARTER_SEED_VERSION = "8";
 const WRITING_PROGRESS_SESSION_KEY = "chu-hoa-writing-progress-v1";
 
 export const STARTER_SET = {
@@ -60,7 +60,7 @@ export const STARTER_SET_3 = {
     { id: "starter-buoi-3-card-07", chinese: "这", pinyin: "zhè", meaning: "Đây, này" },
     { id: "starter-buoi-3-card-08", chinese: "谁", pinyin: "shéi", meaning: "Ai" },
     { id: "starter-buoi-3-card-09", chinese: "女朋友", pinyin: "nǚ péng you", meaning: "Bạn gái" },
-    { id: "starter-buoi-3-card-10", chinese: "哪儿", pinyin: "nǎr", meaning: "Ở đâu, nào" },
+    { id: "starter-buoi-3-card-10", chinese: "哪", pinyin: "nǎ", meaning: "nào, đâu" },
     { id: "starter-buoi-3-card-11", chinese: "国", pinyin: "guó", meaning: "Quốc gia" },
     { id: "starter-buoi-3-card-12", chinese: "她", pinyin: "tā", meaning: "Cô ấy" },
     { id: "starter-buoi-3-card-13", chinese: "他", pinyin: "tā", meaning: "Anh ấy" },
